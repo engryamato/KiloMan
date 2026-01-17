@@ -56,13 +56,20 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ gameState, setGameState, jumpMo
   const monstersRef = useRef<MonsterState[]>([]);
   const keysRef = useRef<{ [key: string]: boolean }>({});
   const logoRef = useRef<HTMLImageElement | null>(null);
+  const avatarRef = useRef<HTMLImageElement | null>(null);
 
-  // Load Logo
+  // Load Logo and Avatar
   useEffect(() => {
-    const img = new Image();
-    img.src = '/KiloLogo.png';
-    img.onload = () => {
-      logoRef.current = img;
+    const logoImg = new Image();
+    logoImg.src = '/KiloLogo.png';
+    logoImg.onload = () => {
+      logoRef.current = logoImg;
+    };
+
+    const avatarImg = new Image();
+    avatarImg.src = 'https://github.com/engryamato.png';
+    avatarImg.onload = () => {
+      avatarRef.current = avatarImg;
     };
   }, []);
 
@@ -241,10 +248,16 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ gameState, setGameState, jumpMo
     ctx.fillRect(cx - 10, y + 15 + bob, 20, 20);
 
     // Head
-    ctx.fillStyle = '#fef08a'; // Yellow 200
-    ctx.beginPath();
-    ctx.arc(cx, y + 10 + bob, 12, 0, Math.PI * 2);
-    ctx.fill();
+    if (avatarRef.current) {
+      const avatarSize = 24;
+      ctx.drawImage(avatarRef.current, cx - avatarSize / 2, y + 10 + bob - avatarSize / 2, avatarSize, avatarSize);
+    } else {
+      // Fallback to circle if image not loaded
+      ctx.fillStyle = '#fef08a'; // Yellow 200
+      ctx.beginPath();
+      ctx.arc(cx, y + 10 + bob, 12, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     // Eyes (Directional)
     ctx.fillStyle = '#000';
